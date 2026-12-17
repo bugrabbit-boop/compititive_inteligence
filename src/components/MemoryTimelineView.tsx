@@ -9,12 +9,18 @@ import {
   X,
 } from 'lucide-react';
 import {
+  DEMO_COMPANY_NAMES,
+  PRODUCT_BASED_COMPANIES,
+} from '../data/productCompanies';
+import {
   EVENT_CATEGORY_LABELS,
   FINANCIAL_IMPACT_LABELS,
+  type BrandColor,
   type CompetitorProfile,
   type CumulativePattern,
   type EventCategory,
   type FinancialImpact,
+  type HiringVelocity,
   type IntelligenceEvent,
 } from '../types/intel';
 
@@ -24,6 +30,18 @@ interface MemoryTimelineViewProps {
   patterns: CumulativePattern[];
   analyzing: boolean;
   onRunPatternAnalysis: () => Promise<void>;
+  onAddCompetitor: (payload: {
+    name: string;
+    website: string;
+    sector: string;
+    brandColor: BrandColor;
+    currentPriceMonthly: number;
+    estimatedArr: string;
+    hiringVelocity: HiringVelocity;
+    marketSharePct: number;
+    keyProducts: string;
+    summary: string;
+  }) => Promise<string>;
   onAddEvent: (payload: {
     competitorId: string;
     competitorName: string;
@@ -45,6 +63,7 @@ export function MemoryTimelineView({
   patterns,
   analyzing,
   onRunPatternAnalysis,
+  onAddCompetitor,
   onAddEvent,
   onDeleteEvent,
 }: MemoryTimelineViewProps) {
@@ -63,6 +82,18 @@ export function MemoryTimelineView({
   const [sourceUrl, setSourceUrl] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const realWorldTracked = useMemo(
+    () =>
+      competitors.filter(
+        (c) => !c.isDemo && !DEMO_COMPANY_NAMES.has(c.name.trim().toLowerCase()),
+      ),
+    [competitors],
+  );
+
+  const defaultCompanySelection =
+    realWorldTracked[0]?.id || `preset:${PRODUCT_BASED_COMPANIES[0].slug}`;
+  const selectedCompanyValue = compId || defaultCompanySelection;
+
   const filteredEvents = useMemo(() => {
     const q = search.trim().toLowerCase();
     return events.filter((e) => {
@@ -78,18 +109,56 @@ export function MemoryTimelineView({
 
   const handleLogSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const target = competitors.find((c) => c.id === compId) || competitors[0];
-    if (!target || !title.trim()) return;
+    if (!title.trim()) return;
+
+    const trackedMatch = realWorldTracked.find((c) => c.id === selectedCompanyValue);
+    const presetMatch = !trackedMatch
+      ? PRODUCT_BASED_COMPANIES.find((p) => `preset:${p.slug}` === selectedCompanyValue) ||
+        PRODUCT_BASED_COMPANIES[0]
+      : null;
+
     setSaving(true);
     try {
+      let resolvedId = trackedMatch?.id;
+      let resolvedName = trackedMatch?.name || presetMatch?.name || 'Zoho';
+      let resolvedPrice =
+        trackedMatch?.currentPriceMonthly ?? presetMatch?.currentPriceMonthly ?? 0;
+
+      if (!resolvedId && presetMatch) {
+        const existingReal = competitors.find(
+          (c) => c.name.toLowerCase() === presetMatch.name.toLowerCase(),
+        );
+        if (existingReal) {
+          resolvedId = existingReal.id;
+          resolvedName = existingReal.name;
+          resolvedPrice = existingReal.currentPriceMonthly;
+        } else {
+          resolvedId = await onAddCompetitor({
+            name: presetMatch.name,
+            website: presetMatch.website,
+            sector: presetMatch.sector,
+            brandColor: presetMatch.brandColor,
+            currentPriceMonthly: presetMatch.currentPriceMonthly,
+            estimatedArr: presetMatch.estimatedArr,
+            hiringVelocity: presetMatch.hiringVelocity,
+            marketSharePct: presetMatch.marketSharePct,
+            keyProducts: presetMatch.keyProducts,
+            summary: presetMatch.summary,
+          });
+          setCompId(resolvedId);
+        }
+      }
+
+      if (!resolvedId) return;
+
       await onAddEvent({
-        competitorId: target.id,
-        competitorName: target.name,
+        competitorId: resolvedId,
+        competitorName: resolvedName,
         category,
         title: title.trim(),
         detail: detail.trim(),
         financialImpact: impact,
-        priceSnapshot: Number(priceSnapshot) || target.currentPriceMonthly,
+        priceSnapshot: Number(priceSnapshot) || resolvedPrice,
         eventDate,
         sourceUrl: sourceUrl.trim(),
         verified: Boolean(sourceUrl.trim()),
@@ -119,8 +188,7 @@ export function MemoryTimelineView({
           <button
             type="button"
             onClick={() => setShowLogModal(true)}
-            disabled={competitors.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Log Signal</span>
@@ -317,15 +385,31 @@ export function MemoryTimelineView({
                     Competitor
                   </label>
                   <select
-                    value={compId || competitors[0]?.id || ''}
+                    value={selectedCompanyValue}
                     onChange={(e) => setCompId(e.target.value)}
                     className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
                   >
-                    {competitors.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
+                    {realWorldTracked.length > 0 && (
+                      <optgroup label="Your Tracked Real-World Companies">
+                        {realWorldTracked.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <optgroup label="Real-World Product Companies">
+                      {PRODUCT_BASED_COMPANIES.filter(
+                        (preset) =>
+                          !realWorldTracked.some(
+                            (c) => c.name.toLowerCase() === preset.name.toLowerCase(),
+                          ),
+                      ).map((preset) => (
+                        <option key={preset.slug} value={`preset:${preset.slug}`}>
+                          {preset.name} ({preset.sector})
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                 </div>
                 <div>

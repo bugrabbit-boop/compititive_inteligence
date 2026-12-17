@@ -401,9 +401,7 @@ function CompetitorIQApp() {
             <CompetitorsView
               profile={profile}
               competitors={competitors}
-              onAddCompetitor={async (payload) => {
-                await addCompetitor(user.uid, payload);
-              }}
+              onAddCompetitor={(payload) => addCompetitor(user.uid, payload)}
               onDeleteCompetitor={(id) => removeCompetitor(user.uid, id)}
               onSaveResearchedEvent={async (payload) => {
                 await addIntelligenceEvent(user.uid, payload);
@@ -418,6 +416,7 @@ function CompetitorIQApp() {
               patterns={patterns}
               analyzing={analyzing}
               onRunPatternAnalysis={handleRunCumulativeAnalysis}
+              onAddCompetitor={(payload) => addCompetitor(user.uid, payload)}
               onAddEvent={async (payload) => {
                 await addIntelligenceEvent(user.uid, payload);
               }}

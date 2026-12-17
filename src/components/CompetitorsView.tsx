@@ -33,7 +33,7 @@ interface CompetitorsViewProps {
     marketSharePct: number;
     keyProducts: string;
     summary: string;
-  }) => Promise<void>;
+  }) => Promise<string>;
   onDeleteCompetitor: (id: string) => Promise<void>;
   onSaveResearchedEvent: (payload: {
     competitorId: string;
@@ -57,6 +57,413 @@ interface ResearchedEventDraft {
   eventDate: string;
   sourceUrl: string;
 }
+
+interface ProductCompanyPreset {
+  slug: string;
+  name: string;
+  website: string;
+  sector: string;
+  brandColor: BrandColor;
+  currentPriceMonthly: number;
+  estimatedArr: string;
+  hiringVelocity: HiringVelocity;
+  marketSharePct: number;
+  keyProducts: string;
+  summary: string;
+}
+
+const PRODUCT_BASED_COMPANIES: ProductCompanyPreset[] = [
+  {
+    slug: 'zoho',
+    name: 'Zoho',
+    website: 'https://www.zoho.com',
+    sector: 'Business & SaaS Suite',
+    brandColor: 'amber',
+    currentPriceMonthly: 20,
+    estimatedArr: '$1B+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 14,
+    keyProducts: 'Zoho CRM, Zoho Books, Zoho One',
+    summary: 'Global product-led SaaS suite competing on bundled SMB and mid-market value.',
+  },
+  {
+    slug: 'freshworks',
+    name: 'Freshworks',
+    website: 'https://www.freshworks.com',
+    sector: 'CRM & Customer Support SaaS',
+    brandColor: 'emerald',
+    currentPriceMonthly: 29,
+    estimatedArr: '$700M+ ARR',
+    hiringVelocity: 'moderate',
+    marketSharePct: 10,
+    keyProducts: 'Freshdesk, Freshsales, Freddy AI',
+    summary: 'Product-led customer and IT service software focused on fast onboarding.',
+  },
+  {
+    slug: 'atlassian',
+    name: 'Atlassian',
+    website: 'https://www.atlassian.com',
+    sector: 'Team Collaboration & DevOps',
+    brandColor: 'blue',
+    currentPriceMonthly: 16,
+    estimatedArr: '$4.4B+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 24,
+    keyProducts: 'Jira, Confluence, Trello, Loom',
+    summary: 'Enterprise software delivery and collaboration suite expanding AI workflows.',
+  },
+  {
+    slug: 'salesforce',
+    name: 'Salesforce',
+    website: 'https://www.salesforce.com',
+    sector: 'Enterprise CRM & Cloud',
+    brandColor: 'blue',
+    currentPriceMonthly: 80,
+    estimatedArr: '$35B+ Revenue',
+    hiringVelocity: 'moderate',
+    marketSharePct: 28,
+    keyProducts: 'Sales Cloud, Data Cloud, Agentforce',
+    summary: 'Enterprise CRM market leader bundling autonomous AI agents into core clouds.',
+  },
+  {
+    slug: 'hubspot',
+    name: 'HubSpot',
+    website: 'https://www.hubspot.com',
+    sector: 'Marketing & CRM Platform',
+    brandColor: 'amber',
+    currentPriceMonthly: 45,
+    estimatedArr: '$2.5B+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 16,
+    keyProducts: 'Marketing Hub, Sales Hub, Breeze AI',
+    summary: 'Inbound CRM platform moving upmarket with AI-assisted revenue operations.',
+  },
+  {
+    slug: 'monday',
+    name: 'Monday.com',
+    website: 'https://monday.com',
+    sector: 'Work Management SaaS',
+    brandColor: 'rose',
+    currentPriceMonthly: 24,
+    estimatedArr: '$950M+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 12,
+    keyProducts: 'Work Management, monday CRM, monday dev',
+    summary: 'Multi-product work OS expanding across CRM, software delivery, and service.',
+  },
+  {
+    slug: 'asana',
+    name: 'Asana',
+    website: 'https://asana.com',
+    sector: 'Project & Workflow SaaS',
+    brandColor: 'rose',
+    currentPriceMonthly: 25,
+    estimatedArr: '$700M+ ARR',
+    hiringVelocity: 'moderate',
+    marketSharePct: 9,
+    keyProducts: 'Asana Enterprise, AI Studio',
+    summary: 'Enterprise work-graph platform focusing on cross-functional goal alignment.',
+  },
+  {
+    slug: 'notion',
+    name: 'Notion',
+    website: 'https://www.notion.so',
+    sector: 'Connected Workspace & AI',
+    brandColor: 'amber',
+    currentPriceMonthly: 18,
+    estimatedArr: '$400M+ ARR',
+    hiringVelocity: 'aggressive',
+    marketSharePct: 11,
+    keyProducts: 'Notion Docs, Projects, Notion AI',
+    summary: 'All-in-one knowledge and project workspace competing via product-led growth.',
+  },
+  {
+    slug: 'slack',
+    name: 'Slack',
+    website: 'https://slack.com',
+    sector: 'Enterprise Messaging',
+    brandColor: 'blue',
+    currentPriceMonthly: 15,
+    estimatedArr: 'Salesforce Suite',
+    hiringVelocity: 'moderate',
+    marketSharePct: 19,
+    keyProducts: 'Slack Channels, Lists, Slack AI',
+    summary: 'Real-time enterprise collaboration hub tightly integrated with Salesforce workflows.',
+  },
+  {
+    slug: 'figma',
+    name: 'Figma',
+    website: 'https://www.figma.com',
+    sector: 'Collaborative Design Platform',
+    brandColor: 'rose',
+    currentPriceMonthly: 15,
+    estimatedArr: '$700M+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 32,
+    keyProducts: 'Figma Design, FigJam, Dev Mode, Slides',
+    summary: 'Browser-first product design ecosystem expanding into developer handoff and slides.',
+  },
+  {
+    slug: 'stripe',
+    name: 'Stripe',
+    website: 'https://stripe.com',
+    sector: 'FinTech & Payment Infrastructure',
+    brandColor: 'blue',
+    currentPriceMonthly: 0,
+    estimatedArr: '$1T+ Payment Volume',
+    hiringVelocity: 'high',
+    marketSharePct: 26,
+    keyProducts: 'Payments, Billing, Radar, Connect',
+    summary: 'Developer-first financial infrastructure powering global SaaS billing and payouts.',
+  },
+  {
+    slug: 'razorpay',
+    name: 'Razorpay',
+    website: 'https://razorpay.com',
+    sector: 'FinTech & Payment Gateway',
+    brandColor: 'blue',
+    currentPriceMonthly: 0,
+    estimatedArr: '$150B+ TPV',
+    hiringVelocity: 'high',
+    marketSharePct: 18,
+    keyProducts: 'Payment Gateway, RazorpayX, POS',
+    summary: 'Full-stack payments and business banking suite for digital-first businesses.',
+  },
+  {
+    slug: 'shopify',
+    name: 'Shopify',
+    website: 'https://www.shopify.com',
+    sector: 'E-Commerce Platform',
+    brandColor: 'emerald',
+    currentPriceMonthly: 39,
+    estimatedArr: '$8.5B+ Revenue',
+    hiringVelocity: 'high',
+    marketSharePct: 29,
+    keyProducts: 'Shopify Core, Shopify Plus, Shop Pay',
+    summary: 'Commerce operating system expanding across enterprise retail and embedded fintech.',
+  },
+  {
+    slug: 'adobe',
+    name: 'Adobe',
+    website: 'https://www.adobe.com',
+    sector: 'Creative & Digital Experience',
+    brandColor: 'rose',
+    currentPriceMonthly: 59,
+    estimatedArr: '$21B+ Revenue',
+    hiringVelocity: 'moderate',
+    marketSharePct: 30,
+    keyProducts: 'Creative Cloud, Firefly, Experience Cloud',
+    summary: 'Enterprise creative and marketing software giant monetizing generative AI.',
+  },
+  {
+    slug: 'microsoft',
+    name: 'Microsoft',
+    website: 'https://www.microsoft.com',
+    sector: 'Enterprise Cloud & Productivity',
+    brandColor: 'blue',
+    currentPriceMonthly: 36,
+    estimatedArr: '$245B+ Revenue',
+    hiringVelocity: 'aggressive',
+    marketSharePct: 36,
+    keyProducts: 'Microsoft 365, Azure, Copilot, Dynamics',
+    summary: 'Bundled enterprise cloud and AI Copilot ecosystem competing across all workflows.',
+  },
+  {
+    slug: 'google-workspace',
+    name: 'Google Workspace',
+    website: 'https://workspace.google.com',
+    sector: 'Cloud Productivity & AI',
+    brandColor: 'emerald',
+    currentPriceMonthly: 14,
+    estimatedArr: 'Google Cloud Suite',
+    hiringVelocity: 'high',
+    marketSharePct: 25,
+    keyProducts: 'Gmail, Docs, Meet, Gemini for Workspace',
+    summary: 'Cloud-native productivity suite embedding generative AI across daily collaboration.',
+  },
+  {
+    slug: 'oracle',
+    name: 'Oracle',
+    website: 'https://www.oracle.com',
+    sector: 'Enterprise Cloud & ERP',
+    brandColor: 'rose',
+    currentPriceMonthly: 95,
+    estimatedArr: '$53B+ Revenue',
+    hiringVelocity: 'moderate',
+    marketSharePct: 18,
+    keyProducts: 'Oracle Cloud Infrastructure, NetSuite, Fusion ERP',
+    summary: 'Mission-critical database, ERP, and AI cloud infrastructure provider.',
+  },
+  {
+    slug: 'sap',
+    name: 'SAP',
+    website: 'https://www.sap.com',
+    sector: 'Enterprise ERP & FinOps',
+    brandColor: 'blue',
+    currentPriceMonthly: 90,
+    estimatedArr: '$34B+ Revenue',
+    hiringVelocity: 'moderate',
+    marketSharePct: 22,
+    keyProducts: 'S/4HANA Cloud, Concur, Ariba',
+    summary: 'Global enterprise ERP backbone transitioning customers to cloud subscriptions.',
+  },
+  {
+    slug: 'servicenow',
+    name: 'ServiceNow',
+    website: 'https://www.servicenow.com',
+    sector: 'Enterprise Workflow Automation',
+    brandColor: 'emerald',
+    currentPriceMonthly: 75,
+    estimatedArr: '$10.5B+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 21,
+    keyProducts: 'ITSM, Now Assist AI, Finance Workflows',
+    summary: 'Enterprise automation platform expanding from IT into finance and operations.',
+  },
+  {
+    slug: 'workday',
+    name: 'Workday',
+    website: 'https://www.workday.com',
+    sector: 'Enterprise Finance & HR Cloud',
+    brandColor: 'amber',
+    currentPriceMonthly: 65,
+    estimatedArr: '$8B+ Revenue',
+    hiringVelocity: 'moderate',
+    marketSharePct: 17,
+    keyProducts: 'Workday HCM, Financial Management, Adaptive',
+    summary: 'Enterprise cloud ERP for finance, planning, and human capital management.',
+  },
+  {
+    slug: 'datadog',
+    name: 'Datadog',
+    website: 'https://www.datadoghq.com',
+    sector: 'Cloud Monitoring & Security',
+    brandColor: 'blue',
+    currentPriceMonthly: 31,
+    estimatedArr: '$2.6B+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 19,
+    keyProducts: 'APM, Logs, Cloud Security, Bits AI',
+    summary: 'Unified cloud observability and security SaaS with usage-based pricing.',
+  },
+  {
+    slug: 'snowflake',
+    name: 'Snowflake',
+    website: 'https://www.snowflake.com',
+    sector: 'Data Cloud Platform',
+    brandColor: 'blue',
+    currentPriceMonthly: 40,
+    estimatedArr: '$3.4B+ Revenue',
+    hiringVelocity: 'high',
+    marketSharePct: 20,
+    keyProducts: 'AI Data Cloud, Cortex, Snowpark',
+    summary: 'Consumption-priced enterprise data and AI application cloud.',
+  },
+  {
+    slug: 'crowdstrike',
+    name: 'CrowdStrike',
+    website: 'https://www.crowdstrike.com',
+    sector: 'Cloud Cybersecurity',
+    brandColor: 'rose',
+    currentPriceMonthly: 18,
+    estimatedArr: '$3.9B+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 22,
+    keyProducts: 'Falcon Platform, Charlotte AI, Cloud Security',
+    summary: 'Consolidating endpoint, cloud, and identity security into a single agent.',
+  },
+  {
+    slug: 'postman',
+    name: 'Postman',
+    website: 'https://www.postman.com',
+    sector: 'API Development Platform',
+    brandColor: 'amber',
+    currentPriceMonthly: 19,
+    estimatedArr: '$200M+ ARR',
+    hiringVelocity: 'moderate',
+    marketSharePct: 27,
+    keyProducts: 'API Platform, Flows, Postbot',
+    summary: 'Product-led API lifecycle collaboration tool used across engineering orgs.',
+  },
+  {
+    slug: 'intercom',
+    name: 'Intercom',
+    website: 'https://www.intercom.com',
+    sector: 'AI Customer Service',
+    brandColor: 'blue',
+    currentPriceMonthly: 39,
+    estimatedArr: '$300M+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 13,
+    keyProducts: 'Fin AI Agent, Help Desk, Proactive Support',
+    summary: 'AI-first customer support platform using outcome-based AI resolution pricing.',
+  },
+  {
+    slug: 'zoom',
+    name: 'Zoom',
+    website: 'https://www.zoom.us',
+    sector: 'Unified Communications',
+    brandColor: 'blue',
+    currentPriceMonthly: 16,
+    estimatedArr: '$4.6B+ Revenue',
+    hiringVelocity: 'moderate',
+    marketSharePct: 24,
+    keyProducts: 'Zoom Workplace, Contact Center, AI Companion',
+    summary: 'Communications product expanding into enterprise contact center and AI summaries.',
+  },
+  {
+    slug: 'docusign',
+    name: 'DocuSign',
+    website: 'https://www.docusign.com',
+    sector: 'Digital Agreement Cloud',
+    brandColor: 'amber',
+    currentPriceMonthly: 25,
+    estimatedArr: '$2.9B+ Revenue',
+    hiringVelocity: 'moderate',
+    marketSharePct: 23,
+    keyProducts: 'eSignature, IAM, CLM',
+    summary: 'Intelligent agreement management platform automating contract workflows.',
+  },
+  {
+    slug: 'linear',
+    name: 'Linear',
+    website: 'https://linear.app',
+    sector: 'Product & Issue Tracking',
+    brandColor: 'blue',
+    currentPriceMonthly: 14,
+    estimatedArr: 'High-Growth SaaS',
+    hiringVelocity: 'moderate',
+    marketSharePct: 8,
+    keyProducts: 'Linear Issues, Roadmaps, Insights',
+    summary: 'Fast product-led engineering workflow tool challenging legacy trackers.',
+  },
+  {
+    slug: 'clickup',
+    name: 'ClickUp',
+    website: 'https://clickup.com',
+    sector: 'All-in-One Productivity',
+    brandColor: 'rose',
+    currentPriceMonthly: 12,
+    estimatedArr: '$250M+ ARR',
+    hiringVelocity: 'high',
+    marketSharePct: 10,
+    keyProducts: 'Tasks, Docs, Whiteboards, ClickUp Brain',
+    summary: 'Aggressive feature-bundling productivity suite competing on price consolidation.',
+  },
+  {
+    slug: 'airtable',
+    name: 'Airtable',
+    website: 'https://www.airtable.com',
+    sector: 'Low-Code App Platform',
+    brandColor: 'amber',
+    currentPriceMonthly: 24,
+    estimatedArr: '$400M+ ARR',
+    hiringVelocity: 'moderate',
+    marketSharePct: 11,
+    keyProducts: 'Airtable Connected Apps, Cobuilder AI',
+    summary: 'Enterprise low-code workflow and relational app builder.',
+  },
+];
 
 export function CompetitorsView({
   profile,
@@ -171,41 +578,86 @@ export function CompetitorsView({
     setSavedIndices((prev) => [...prev, idx]);
   };
 
+  const defaultSelection =
+    competitors[0]?.id || `preset:${PRODUCT_BASED_COMPANIES[0].slug}`;
+  const selectedCompanyValue = extractCompetitorId || defaultSelection;
+  const selectedPreset = selectedCompanyValue.startsWith('preset:')
+    ? PRODUCT_BASED_COMPANIES.find((p) => `preset:${p.slug}` === selectedCompanyValue) || null
+    : null;
+
   const handleExtractUrl = async (e: FormEvent) => {
     e.preventDefault();
-    const targetComp = competitors.find((c) => c.id === extractCompetitorId) || competitors[0];
-    if (!targetComp) {
-      setError('Add a competitor first before extracting a source URL.');
+    let targetComp = competitors.find((c) => c.id === selectedCompanyValue);
+    const presetToTrack = !targetComp ? selectedPreset : null;
+
+    if (!targetComp && !presetToTrack) {
+      setError('Select a company before extracting a source URL.');
       return;
     }
+
     setExtractLoading(true);
     setError(null);
     setStatusMessage(null);
     try {
+      const targetName = targetComp?.name || presetToTrack!.name;
       const res = await fetch('/api/intel/extract-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           url: extractUrl.trim(),
-          competitorName: targetComp.name,
+          competitorName: targetName,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to analyze URL.');
+
+      let resolvedCompetitorId = targetComp?.id;
+      let resolvedPrice = targetComp?.currentPriceMonthly ?? presetToTrack?.currentPriceMonthly ?? 0;
+
+      if (!resolvedCompetitorId && presetToTrack) {
+        const existingMatch = competitors.find(
+          (c) => c.name.toLowerCase() === presetToTrack.name.toLowerCase(),
+        );
+        if (existingMatch) {
+          resolvedCompetitorId = existingMatch.id;
+          resolvedPrice = existingMatch.currentPriceMonthly;
+        } else {
+          resolvedCompetitorId = await onAddCompetitor({
+            name: presetToTrack.name,
+            website: presetToTrack.website,
+            sector: presetToTrack.sector,
+            brandColor: presetToTrack.brandColor,
+            currentPriceMonthly: presetToTrack.currentPriceMonthly,
+            estimatedArr: presetToTrack.estimatedArr,
+            hiringVelocity: presetToTrack.hiringVelocity,
+            marketSharePct: presetToTrack.marketSharePct,
+            keyProducts: presetToTrack.keyProducts,
+            summary: presetToTrack.summary,
+          });
+          setExtractCompetitorId(resolvedCompetitorId);
+        }
+      }
+
+      if (!resolvedCompetitorId) {
+        throw new Error('Unable to resolve target competitor record.');
+      }
+
       await onSaveResearchedEvent({
-        competitorId: targetComp.id,
-        competitorName: targetComp.name,
+        competitorId: resolvedCompetitorId,
+        competitorName: targetName,
         category: data.category || 'messaging',
-        title: data.title || `Intelligence extracted from ${targetComp.name}`,
+        title: data.title || `Intelligence extracted from ${targetName}`,
         detail: data.detail || '',
         financialImpact: data.financialImpact || 'neutral',
-        priceSnapshot: Number(data.priceSnapshot) || targetComp.currentPriceMonthly,
+        priceSnapshot: Number(data.priceSnapshot) || resolvedPrice,
         eventDate: data.eventDate || new Date().toISOString().slice(0, 10),
         sourceUrl: data.sourceUrl || extractUrl.trim(),
         verified: true,
       });
       setExtractUrl('');
-      setStatusMessage(`Extracted and saved verified signal for ${targetComp.name} into 6-month memory.`);
+      setStatusMessage(
+        `Extracted and saved verified signal for ${targetName} into 6-month memory.`,
+      );
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to extract URL.');
     } finally {
@@ -259,27 +711,47 @@ export function CompetitorsView({
         </div>
         <select
           aria-label="Select competitor for URL"
-          value={extractCompetitorId || competitors[0]?.id || ''}
+          value={selectedCompanyValue}
           onChange={(e) => setExtractCompetitorId(e.target.value)}
           className="px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 text-slate-800 focus:outline-none focus:border-blue-500"
         >
-          {competitors.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
+          {competitors.length > 0 && (
+            <optgroup label="Your Tracked Competitors">
+              {competitors.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label="Product-Based Companies">
+            {PRODUCT_BASED_COMPANIES.filter(
+              (preset) =>
+                !competitors.some(
+                  (c) => c.name.toLowerCase() === preset.name.toLowerCase(),
+                ),
+            ).map((preset) => (
+              <option key={preset.slug} value={`preset:${preset.slug}`}>
+                {preset.name} ({preset.sector})
+              </option>
+            ))}
+          </optgroup>
         </select>
         <input
           type="url"
           required
           value={extractUrl}
           onChange={(e) => setExtractUrl(e.target.value)}
-          placeholder="https://competitor.com/pricing or announcement URL..."
+          placeholder={
+            selectedPreset
+              ? `${selectedPreset.website}/pricing or announcement URL...`
+              : 'https://competitor.com/pricing or announcement URL...'
+          }
           className="flex-1 min-w-0 px-3 py-2 text-xs border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
         />
         <button
           type="submit"
-          disabled={extractLoading || competitors.length === 0}
+          disabled={extractLoading}
           className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           {extractLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
