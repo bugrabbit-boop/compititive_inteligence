@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "UserWorkspaceProfile": {
+      "title": "UserWorkspaceProfile",
+      "description": "Private partner profile storing PII and company strategic context.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "coreAdvantage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "displayName",
+        "companyName",
+        "sector",
+        "coreAdvantage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CompetitorProfile": {
+      "title": "CompetitorProfile",
+      "description": "Tracked competitor entity with financial and positioning metrics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "website": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "brandColor": {
+          "type": "string",
+          "enum": ["amber", "blue", "rose", "emerald"]
+        },
+        "currentPriceMonthly": {
+          "type": "number"
+        },
+        "estimatedArr": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "hiringVelocity": {
+          "type": "string",
+          "enum": ["low", "moderate", "high", "aggressive"]
+        },
+        "marketSharePct": {
+          "type": "number"
+        },
+        "keyProducts": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "website",
+        "sector",
+        "brandColor",
+        "currentPriceMonthly",
+        "estimatedArr",
+        "hiringVelocity",
+        "marketSharePct",
+        "keyProducts",
+        "summary",
+        "isDemo",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IntelligenceEvent": {
+      "title": "IntelligenceEvent",
+      "description": "Cumulative historical competitor move stored in six-month memory.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "competitorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "competitorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["pricing", "feature_launch", "hiring", "messaging", "partnership", "financial"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "financialImpact": {
+          "type": "string",
+          "enum": ["positive", "neutral", "pressure", "high_risk"]
+        },
+        "priceSnapshot": {
+          "type": "number"
+        },
+        "eventDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "isDemo": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "competitorId",
+        "competitorName",
+        "category",
+        "title",
+        "detail",
+        "financialImpact",
+        "priceSnapshot",
+        "eventDate",
+        "sourceUrl",
+        "verified",
+        "isDemo",
+        "createdAt"
+      ]
+    },
+    "StrategicPrediction": {
+      "title": "StrategicPrediction",
+      "description": "AI-generated financial forecast, threat, opportunity, or SWOT insight backed by cumulative evidence.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["forecast", "threat", "opportunity", "strength", "weakness"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "horizon": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "suggestedAction": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "evidenceTitles": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "kind",
+        "title",
+        "summary",
+        "confidence",
+        "severity",
+        "horizon",
+        "suggestedAction",
+        "evidenceTitles",
+        "createdAt"
+      ]
+    },
+    "AdvisorMessage": {
+      "title": "AdvisorMessage",
+      "description": "Humanoid voice and text conversation log entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "advisor"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "forecastSummary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "recommendedAction": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "role",
+        "text",
+        "forecastSummary",
+        "confidence",
+        "recommendedAction",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserWorkspaceProfile" },
+      "description": "Owner-only partner profile and company strategic positioning."
+    },
+    "/users/{userId}/competitors/{competitorId}": {
+      "schema": { "$ref": "#/entities/CompetitorProfile" },
+      "description": "Tracked competitor profiles for the authenticated partner."
+    },
+    "/users/{userId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/IntelligenceEvent" },
+      "description": "Cumulative 6-month competitor move log."
+    },
+    "/users/{userId}/predictions/{predictionId}": {
+      "schema": { "$ref": "#/entities/StrategicPrediction" },
+      "description": "Financial forecasts, SWOT findings, threats, and opportunities."
+    },
+    "/users/{userId}/conversations/{messageId}": {
+      "schema": { "$ref": "#/entities/AdvisorMessage" },
+      "description": "Humanoid AI Advisor dialogue history."
+    }
+  }
+}

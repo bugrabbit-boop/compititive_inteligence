@@ -1,0 +1,237 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitive Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'email', 'displayName', 'companyName', 'sector', 'coreAdvantage', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'email', 'displayName', 'companyName', 'sector', 'coreAdvantage', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 80
+        && data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 80
+        && data.coreAdvantage is string && data.coreAdvantage.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompetitor(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'name', 'website', 'sector', 'brandColor', 'currentPriceMonthly',
+          'estimatedArr', 'hiringVelocity', 'marketSharePct', 'keyProducts', 'summary',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'name', 'website', 'sector', 'brandColor', 'currentPriceMonthly',
+          'estimatedArr', 'hiringVelocity', 'marketSharePct', 'keyProducts', 'summary',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.website is string && data.website.size() <= 200
+        && data.sector is string && data.sector.size() >= 1 && data.sector.size() <= 80
+        && data.brandColor in ['amber', 'blue', 'rose', 'emerald']
+        && (data.currentPriceMonthly is int || data.currentPriceMonthly is float)
+        && data.currentPriceMonthly >= 0 && data.currentPriceMonthly <= 100000
+        && data.estimatedArr is string && data.estimatedArr.size() <= 60
+        && data.hiringVelocity in ['low', 'moderate', 'high', 'aggressive']
+        && (data.marketSharePct is int || data.marketSharePct is float)
+        && data.marketSharePct >= 0 && data.marketSharePct <= 100
+        && data.keyProducts is string && data.keyProducts.size() <= 200
+        && data.summary is string && data.summary.size() <= 500
+        && data.isDemo is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEvent(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'competitorId', 'competitorName', 'category', 'title', 'detail',
+          'financialImpact', 'priceSnapshot', 'eventDate', 'sourceUrl', 'verified', 'isDemo', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'competitorId', 'competitorName', 'category', 'title', 'detail',
+          'financialImpact', 'priceSnapshot', 'eventDate', 'sourceUrl', 'verified', 'isDemo', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && isValidId(data.competitorId)
+        && data.competitorName is string && data.competitorName.size() >= 1 && data.competitorName.size() <= 80
+        && data.category in ['pricing', 'feature_launch', 'hiring', 'messaging', 'partnership', 'financial']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.detail is string && data.detail.size() <= 600
+        && data.financialImpact in ['positive', 'neutral', 'pressure', 'high_risk']
+        && (data.priceSnapshot is int || data.priceSnapshot is float)
+        && data.priceSnapshot >= 0 && data.priceSnapshot <= 100000
+        && data.eventDate is string && data.eventDate.size() <= 20
+        && data.sourceUrl is string && data.sourceUrl.size() <= 300
+        && data.verified is bool
+        && data.isDemo is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPrediction(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'kind', 'title', 'summary', 'confidence', 'severity',
+          'horizon', 'suggestedAction', 'evidenceTitles', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'kind', 'title', 'summary', 'confidence', 'severity',
+          'horizon', 'suggestedAction', 'evidenceTitles', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.kind in ['forecast', 'threat', 'opportunity', 'strength', 'weakness']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.summary is string && data.summary.size() <= 600
+        && (data.confidence is int || data.confidence is float)
+        && data.confidence >= 0 && data.confidence <= 100
+        && data.severity in ['low', 'medium', 'high', 'critical']
+        && data.horizon is string && data.horizon.size() <= 60
+        && data.suggestedAction is string && data.suggestedAction.size() <= 300
+        && data.evidenceTitles is string && data.evidenceTitles.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdvisorMessage(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'role', 'text', 'forecastSummary', 'confidence', 'recommendedAction', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'role', 'text', 'forecastSummary', 'confidence', 'recommendedAction', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.role in ['user', 'advisor']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.forecastSummary is string && data.forecastSummary.size() <= 400
+        && (data.confidence is int || data.confidence is float)
+        && data.confidence >= 0 && data.confidence <= 100
+        && data.recommendedAction is string && data.recommendedAction.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    // 4. User Private Workspace Profile
+    match /users/{userId}/private/profile {
+      allow get: if isOwner(userId);
+      allow create: if isEmailVerified() && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isEmailVerified() && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'companyName', 'sector', 'coreAdvantage', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 5. Tracked Competitors
+    match /users/{userId}/competitors/{competitorId} {
+      allow get: if isOwner(userId) && isValidId(competitorId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+      allow create: if isEmailVerified() && isOwner(userId) && isValidId(competitorId)
+        && isValidCompetitor(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified() && isOwner(userId) && isValidId(competitorId)
+        && isValidCompetitor(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'website', 'sector', 'brandColor', 'currentPriceMonthly',
+          'estimatedArr', 'hiringVelocity', 'marketSharePct', 'keyProducts',
+          'summary', 'updatedAt'
+        ]);
+
+      allow delete: if isEmailVerified() && isOwner(userId) && isValidId(competitorId)
+        && resource != null && existing().userId == request.auth.uid;
+    }
+
+    // 6. Six-Month Cumulative Intelligence Events
+    match /users/{userId}/events/{eventId} {
+      allow get: if isOwner(userId) && isValidId(eventId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+      allow create: if isEmailVerified() && isOwner(userId) && isValidId(eventId)
+        && isValidEvent(incoming(), userId)
+        && incoming().createdAt == request.time
+        && (exists(/databases/$(database)/documents/users/$(userId)/competitors/$(incoming().competitorId))
+          || existsAfter(/databases/$(database)/documents/users/$(userId)/competitors/$(incoming().competitorId)));
+
+      allow update: if false;
+      allow delete: if isEmailVerified() && isOwner(userId) && isValidId(eventId)
+        && resource != null && existing().userId == request.auth.uid;
+    }
+
+    // 7. Financial Predictions, Threats, Opportunities, and SWOT
+    match /users/{userId}/predictions/{predictionId} {
+      allow get: if isOwner(userId) && isValidId(predictionId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+      allow create: if isEmailVerified() && isOwner(userId) && isValidId(predictionId)
+        && isValidPrediction(incoming(), userId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isEmailVerified() && isOwner(userId) && isValidId(predictionId)
+        && resource != null && existing().userId == request.auth.uid;
+    }
+
+    // 8. Humanoid Advisor Conversation Memory
+    match /users/{userId}/conversations/{messageId} {
+      allow get: if isOwner(userId) && isValidId(messageId);
+      allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+
+      allow create: if isEmailVerified() && isOwner(userId) && isValidId(messageId)
+        && isValidAdvisorMessage(incoming(), userId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isEmailVerified() && isOwner(userId) && isValidId(messageId)
+        && resource != null && existing().userId == request.auth.uid;
+    }
+  }
+}
