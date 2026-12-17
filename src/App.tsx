@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Activity,
   BrainCircuit,
@@ -18,17 +17,18 @@ import { HumanoidAdvisorView } from './components/HumanoidAdvisorView';
 import { MemoryTimelineView } from './components/MemoryTimelineView';
 import { SettingsView } from './components/SettingsView';
 import { SwotForecastView } from './components/SwotForecastView';
-import { auth, signOutUser } from './lib/firebase';
 import {
   addCompetitor,
   addIntelligenceEvent,
   appendAdvisorConversation,
   ensureWorkspaceProfile,
+  getActivePartnerSession,
   getDisplayName,
   removeCompetitor,
   removeIntelligenceEvent,
   replacePredictions,
   seedSixMonthCaseStudy,
+  signOutPartner,
   subscribeCompetitors,
   subscribeConversations,
   subscribeEvents,
@@ -40,6 +40,7 @@ import type {
   CompetitorProfile,
   CumulativePattern,
   IntelligenceEvent,
+  PartnerUser,
   StrategicPrediction,
   UserWorkspaceProfile,
 } from './types/intel';
@@ -61,7 +62,7 @@ const NAV_ITEMS: Array<{
 
 function CompetitorIQApp() {
   const [authReady, setAuthReady] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<PartnerUser | null>(null);
   const [profile, setProfile] = useState<UserWorkspaceProfile | null>(null);
 
   const [competitors, setCompetitors] = useState<CompetitorProfile[]>([]);
@@ -77,31 +78,31 @@ function CompetitorIQApp() {
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      setAuthReady(true);
-      if (nextUser) {
-        try {
-          const p = await ensureWorkspaceProfile(nextUser);
-          setProfile(p);
-        } catch (err: unknown) {
-          setRuntimeError(err instanceof Error ? err.message : 'Unable to load partner profile.');
-        }
-      } else {
-        setProfile(null);
-      }
-    });
-    return unsub;
+    const active = getActivePartnerSession();
+    setUser(active);
+    setAuthReady(true);
   }, []);
 
   useEffect(() => {
     if (!authReady || !user) {
+      setProfile(null);
       setCompetitors([]);
       setEvents([]);
       setPredictions([]);
       setMessages([]);
       return;
     }
+
+    let cancelled = false;
+    ensureWorkspaceProfile(user)
+      .then((p) => {
+        if (!cancelled) setProfile(p);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setRuntimeError(err instanceof Error ? err.message : 'Unable to load partner profile.');
+        }
+      });
 
     const u1 = subscribeCompetitors(
       user.uid,
@@ -125,6 +126,7 @@ function CompetitorIQApp() {
     );
 
     return () => {
+      cancelled = true;
       u1();
       u2();
       u3();
@@ -141,7 +143,7 @@ function CompetitorIQApp() {
   }
 
   if (!user) {
-    return <AuthGate />;
+    return <AuthGate onSignIn={(nextUser) => setUser(nextUser)} />;
   }
 
   const handleSeedDemo = async () => {
@@ -262,7 +264,10 @@ function CompetitorIQApp() {
 
           <button
             type="button"
-            onClick={() => void signOutUser()}
+            onClick={() => {
+              signOutPartner();
+              setUser(null);
+            }}
             className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
           >
             <span className="truncate">{getDisplayName(user)}</span>

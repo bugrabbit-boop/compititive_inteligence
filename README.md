@@ -13,7 +13,7 @@ CompetitorIQ is a full-stack AI intelligence platform built for business partner
 ## Tech Stack
 - **Frontend**: React 19, Vite, Tailwind CSS v4, Lucide React
 - **AI & Voice**: Express + `@google/genai` Interactions API (`gemini-4-hydrogen`, `google_search` grounding, `url_context`, `gemini-3.5-transcribe`, `gemini-3.8-flash-lite-tts`)
-- **Database & Auth**: Firebase Authentication (Google Sign-In) + Cloud Firestore with hardened security rules (`firestore.rules`)
+- **Workspace & Access**: Open Partner & Guest Sign-In (works across any domain) with persistent per-partner local workspace storage
 
 ## Local Development
 1. Install dependencies:

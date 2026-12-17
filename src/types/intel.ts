@@ -1,5 +1,3 @@
-import type { Timestamp } from 'firebase/firestore';
-
 export type BrandColor = 'amber' | 'blue' | 'rose' | 'emerald';
 export type HiringVelocity = 'low' | 'moderate' | 'high' | 'aggressive';
 export type EventCategory =
@@ -46,6 +44,14 @@ export const FINANCIAL_IMPACT_LABELS: Record<FinancialImpact, string> = {
   high_risk: 'Revenue Risk',
 };
 
+export interface PartnerUser {
+  uid: string;
+  email: string;
+  displayName: string;
+  companyName?: string;
+  sector?: string;
+}
+
 export interface UserWorkspaceProfile {
   userId: string;
   email: string;
@@ -53,8 +59,8 @@ export interface UserWorkspaceProfile {
   companyName: string;
   sector: string;
   coreAdvantage: string;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: number | null;
+  updatedAt?: number | null;
 }
 
 export interface CompetitorProfile {
@@ -71,8 +77,8 @@ export interface CompetitorProfile {
   keyProducts: string;
   summary: string;
   isDemo: boolean;
-  createdAt?: Timestamp | null;
-  updatedAt?: Timestamp | null;
+  createdAt?: number | null;
+  updatedAt?: number | null;
 }
 
 export interface IntelligenceEvent {
@@ -89,7 +95,7 @@ export interface IntelligenceEvent {
   sourceUrl: string;
   verified: boolean;
   isDemo: boolean;
-  createdAt?: Timestamp | null;
+  createdAt?: number | null;
 }
 
 export interface StrategicPrediction {
@@ -103,7 +109,7 @@ export interface StrategicPrediction {
   horizon: string;
   suggestedAction: string;
   evidenceTitles: string;
-  createdAt?: Timestamp | null;
+  createdAt?: number | null;
 }
 
 export interface AdvisorMessage {
@@ -114,7 +120,7 @@ export interface AdvisorMessage {
   forecastSummary: string;
   confidence: number;
   recommendedAction: string;
-  createdAt?: Timestamp | null;
+  createdAt?: number | null;
 }
 
 export interface CumulativePattern {

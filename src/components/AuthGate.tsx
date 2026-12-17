@@ -1,20 +1,36 @@
-import { useState } from 'react';
-import { ArrowRight, BrainCircuit, Mic, TrendingUp } from 'lucide-react';
-import { signInWithGoogle } from '../lib/firebase';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, BrainCircuit, Mic, TrendingUp, UserCheck } from 'lucide-react';
+import { signInAsGuest, signInPartner } from '../services/intelService';
+import type { PartnerUser } from '../types/intel';
 
-export function AuthGate() {
-  const [loading, setLoading] = useState(false);
+interface AuthGateProps {
+  onSignIn: (user: PartnerUser) => void;
+}
+
+export function AuthGate({ onSignIn }: AuthGateProps) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [companyName, setCompanyName] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const handleSignIn = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      await signInWithGoogle();
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
-      setLoading(false);
+  const handlePartnerSignIn = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError('Please enter your name or choose Quick Guest Sign-In.');
+      return;
     }
+    setError(null);
+    const partner = signInPartner({
+      displayName: name.trim(),
+      email: email.trim() || undefined,
+      companyName: companyName.trim() || undefined,
+    });
+    onSignIn(partner);
+  };
+
+  const handleGuestAccess = () => {
+    setError(null);
+    onSignIn(signInAsGuest());
   };
 
   return (
@@ -28,11 +44,10 @@ export function AuthGate() {
         </span>
         <button
           type="button"
-          onClick={handleSignIn}
-          disabled={loading}
-          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          onClick={handleGuestAccess}
+          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          {loading ? 'Signing in...' : 'Sign in with Google'}
+          Quick Guest Sign-In
         </button>
       </header>
 
@@ -48,32 +63,94 @@ export function AuthGate() {
                 Cumulative 6-month market memory and voice-guided financial intelligence.
               </h1>
 
-              <p className="mt-4 text-base text-slate-600 leading-relaxed max-w-xl">
-                Weekly snapshots miss long-horizon strategy shifts. CompetitorIQ remembers six
-                months of pricing changes, launches, hiring velocity, and financial moves—then lets
-                business partners converse directly with a humanoid AI strategist.
+              <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                Open access for all partners and teammates across any browser link. Sign in with your
+                name below or enter immediately as a guest to track real-world competitors and talk
+                with Aria.
               </p>
 
               {error && (
-                <div className="mt-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                <div className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
                   {error}
                 </div>
               )}
+
+              <form onSubmit={handlePartnerSignIn} className="mt-6 space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label
+                      htmlFor="partner-name"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="partner-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g., Harini or Alex"
+                      className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="partner-email"
+                      className="block text-xs font-semibold text-slate-700 mb-1"
+                    >
+                      Work Email (Optional)
+                    </label>
+                    <input
+                      id="partner-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="partner@company.com"
+                      className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="partner-company"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Company / Team Name (Optional)
+                  </label>
+                  <input
+                    id="partner-company"
+                    type="text"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="e.g., TechNova Partner Group"
+                    className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <span>Sign In & Open Workspace</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleGuestAccess}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 text-sm font-semibold hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    <UserCheck className="w-4 h-4 text-blue-600" />
+                    <span>Continue as Guest</span>
+                  </button>
+                </div>
+              </form>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-4">
-              <button
-                type="button"
-                onClick={handleSignIn}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                <span>{loading ? 'Connecting Partner Account...' : 'Continue with Google'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <span className="text-xs text-slate-500">
-                Persistent Firestore Memory · Live Web Grounding · Neural Voice
-              </span>
+            <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
+              Open Partner Access · Persistent Local Workspace · Live Web Grounding · Neural Voice
             </div>
           </div>
 
