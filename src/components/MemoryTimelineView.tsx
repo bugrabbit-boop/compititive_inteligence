@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   BrainCircuit,
   ExternalLink,
@@ -71,6 +71,21 @@ export function MemoryTimelineView({
   const [selectedCompetitor, setSelectedCompetitor] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState<'all' | EventCategory>('all');
   const [showLogModal, setShowLogModal] = useState(false);
+
+  const [hindsightData, setHindsightData] = useState<{
+    banksCount: number;
+    totalMemories: number;
+    auditLogs: Array<{ action: 'RETAIN' | 'RECALL'; competitorName?: string; summary: string; timestamp: number }>;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch('/api/hindsight/audit-logs')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.ok) setHindsightData(data);
+      })
+      .catch(() => {});
+  }, [events]);
 
   const [compId, setCompId] = useState('');
   const [category, setCategory] = useState<EventCategory>('pricing');
@@ -208,6 +223,58 @@ export function MemoryTimelineView({
           </button>
         </div>
       </div>
+
+      {/* Hindsight Connected Bank & Live Audit Proof */}
+      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+              <h3 className="text-sm font-bold text-slate-900">Hindsight Connected Memory Bank</h3>
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Persistent storage supporting server restart tests, Retain, and Recall operations
+            </p>
+          </div>
+          <div className="flex items-center gap-3 text-xs font-mono">
+            <span className="px-2.5 py-1 rounded bg-slate-100 text-slate-700">
+              Banks: {hindsightData?.banksCount ?? 0}
+            </span>
+            <span className="px-2.5 py-1 rounded bg-blue-50 text-blue-700 font-semibold">
+              Retained Memories: {hindsightData?.totalMemories ?? events.length}
+            </span>
+          </div>
+        </div>
+
+        <div className="border border-slate-200 rounded-lg bg-slate-900 text-slate-100 p-4 font-mono text-xs space-y-2 max-h-48 overflow-y-auto">
+          <div className="text-slate-400 text-[11px] uppercase tracking-wider pb-1 border-b border-slate-800">
+            Live Hindsight Retain & Recall Audit Log (Proof for Video / Demo)
+          </div>
+          {hindsightData?.auditLogs && hindsightData.auditLogs.length > 0 ? (
+            hindsightData.auditLogs.map((log, idx) => (
+              <div key={idx} className="flex items-center justify-between gap-4 py-1 border-b border-slate-800/60 last:border-none">
+                <div className="flex items-center gap-2 truncate">
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                      log.action === 'RETAIN' ? 'bg-emerald-950 text-emerald-400' : 'bg-blue-950 text-blue-400'
+                    }`}
+                  >
+                    {log.action}
+                  </span>
+                  <span className="text-slate-300 truncate">{log.summary}</span>
+                </div>
+                <span className="text-slate-500 shrink-0 text-[11px]">
+                  {new Date(log.timestamp).toLocaleTimeString()}
+                </span>
+              </div>
+            ))
+          ) : (
+            <div className="text-slate-500 py-2">
+              No Hindsight audit events recorded yet. Log a signal or run analysis to trigger Retain / Recall.
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Detected Multi-Month Causal Patterns (Dark Memory Studio Card inspired by Screenshot 4) */}
       <section className="bg-slate-900 text-slate-100 rounded-xl p-6 border border-slate-800">

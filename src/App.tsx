@@ -7,11 +7,13 @@ import {
   LayoutDashboard,
   LogOut,
   Mic,
+  ShoppingBag,
   TrendingUp,
 } from 'lucide-react';
 import { AuthGate } from './components/AuthGate';
 import { CompetitorsView } from './components/CompetitorsView';
 import { DashboardView } from './components/DashboardView';
+import { EcommerceCompareView } from './components/EcommerceCompareView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { HumanoidAdvisorView } from './components/HumanoidAdvisorView';
 import { MemoryTimelineView } from './components/MemoryTimelineView';
@@ -45,7 +47,7 @@ import type {
   UserWorkspaceProfile,
 } from './types/intel';
 
-type ActiveTab = 'overview' | 'advisor' | 'competitors' | 'memory' | 'forecast' | 'settings';
+type ActiveTab = 'overview' | 'ecommerce' | 'advisor' | 'competitors' | 'memory' | 'forecast' | 'settings';
 
 const NAV_ITEMS: Array<{
   id: ActiveTab;
@@ -53,7 +55,8 @@ const NAV_ITEMS: Array<{
   icon: typeof LayoutDashboard;
 }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { id: 'advisor', label: 'Humanoid Advisor', icon: Mic },
+  { id: 'ecommerce', label: 'Flipkart vs Amazon', icon: ShoppingBag },
+  { id: 'advisor', label: 'Aria Voice', icon: Mic },
   { id: 'competitors', label: 'Competitors', icon: TrendingUp },
   { id: 'memory', label: '6-Month Memory', icon: BrainCircuit },
   { id: 'forecast', label: 'SWOT & Forecasts', icon: Compass },
@@ -388,6 +391,8 @@ function CompetitorIQApp() {
               onNavigate={(tab) => setActiveTab(tab)}
             />
           )}
+
+          {activeTab === 'ecommerce' && <EcommerceCompareView />}
 
           {activeTab === 'advisor' && (
             <HumanoidAdvisorView

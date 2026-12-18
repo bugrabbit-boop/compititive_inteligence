@@ -530,6 +530,34 @@ export function CompetitorsView({
     }
   };
 
+  const handleAddPreset = async (preset: ProductCompanyPreset) => {
+    if (competitors.some((c) => c.name.toLowerCase() === preset.name.toLowerCase())) {
+      setError(`${preset.name} is already in your tracked competitors.`);
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      await onAddCompetitor({
+        name: preset.name,
+        website: preset.website,
+        sector: preset.sector,
+        brandColor: preset.brandColor,
+        currentPriceMonthly: preset.currentPriceMonthly,
+        estimatedArr: preset.estimatedArr,
+        hiringVelocity: preset.hiringVelocity,
+        marketSharePct: preset.marketSharePct,
+        keyProducts: preset.keyProducts,
+        summary: preset.summary,
+      });
+      setStatusMessage(`Added ${preset.name} to your active comparison set.`);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to add competitor.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleRunWebResearch = async (comp: CompetitorProfile) => {
     setResearchTarget(comp);
     setResearchLoading(true);
@@ -758,6 +786,40 @@ export function CompetitorsView({
           <span>{extractLoading ? 'Extracting...' : 'Extract & Remember'}</span>
         </button>
       </form>
+
+      {/* Quick-Add Preset Competitors */}
+      <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-semibold text-slate-800 uppercase tracking-wider">
+            Quick-Add Industry Competitors to Compare
+          </h3>
+          <span className="text-[11px] text-slate-500">
+            Click any preset (Zoho, Razorpay, Shopify, Stripe, etc.) to add them instantly
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {PRODUCT_BASED_COMPANIES.slice(0, 12).map((preset) => {
+            const alreadyAdded = competitors.some(
+              (c) => c.name.toLowerCase() === preset.name.toLowerCase(),
+            );
+            return (
+              <button
+                key={preset.slug}
+                type="button"
+                disabled={alreadyAdded || saving}
+                onClick={() => void handleAddPreset(preset)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  alreadyAdded
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 border border-slate-200'
+                }`}
+              >
+                {alreadyAdded ? `✓ ${preset.name}` : `+ Add ${preset.name}`}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Competitive Landscape Comparison Matrix (Screenshot 2 Layout Inspiration) */}
       {competitors.length > 0 && (
