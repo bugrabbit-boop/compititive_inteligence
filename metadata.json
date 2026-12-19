@@ -1,7 +1,9 @@
 {
   "name": "RelayBoard",
   "description": "A lightweight collaborative project board with three draggable columns, quick filters, real-time teammate sync via shareable links, and AI sprint planning.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": [
+    "microphone"
+  ],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

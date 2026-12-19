@@ -329,8 +329,9 @@ export function HumanoidAdvisorView({
       mediaRecorderRef.current = recorder;
       recorder.start();
       setAgentState('listening');
-    } catch {
-      setError('Microphone permission denied. Enable microphone access or type your question below.');
+    } catch (err: unknown) {
+      console.error('Microphone access denied or failed:', err);
+      setError('Microphone permission denied. Enable microphone access in your browser settings or type your question below.');
       setAgentState('idle');
     }
   };
